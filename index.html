@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b0b0b">
+  <title>Expiry</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="loading-screen" id="loadingScreen" aria-hidden="true">
+      <div class="loading-shimmer"></div>
+      <div class="loading-card"></div>
+      <div class="loading-card"></div>
+      <div class="loading-card short"></div>
+    </div>
+
+    <section class="onboarding hidden" id="onboarding" role="dialog" aria-modal="true" aria-labelledby="onboardingTitle">
+      <div class="onboarding-backdrop"></div>
+      <div class="onboarding-panel glass">
+        <p class="brand-chip">Expiry</p>
+        <h2 id="onboardingTitle" data-i18n="onboarding.welcomeTitle">Welcome</h2>
+        <p class="onboarding-subtitle" data-i18n="onboarding.welcomeSubtitle">Set up your smart fridge in less than a minute.</p>
+
+        <div class="progress-track" aria-hidden="true">
+          <span id="onboardingProgress"></span>
+        </div>
+
+        <form id="onboardingForm" novalidate>
+          <div class="onboarding-step active" data-step="0">
+            <label for="obName" class="field-label" data-i18n="onboarding.nameQuestion">What is your name?</label>
+            <input id="obName" name="name" class="field-input" type="text" maxlength="28" autocomplete="name" placeholder="Alex">
+          </div>
+
+          <div class="onboarding-step" data-step="1">
+            <label for="obHousehold" class="field-label" data-i18n="onboarding.householdQuestion">How many people live with you?</label>
+            <input id="obHousehold" name="household" class="field-input" type="number" min="1" max="20" value="1">
+          </div>
+
+          <div class="onboarding-step" data-step="2">
+            <p class="field-label" data-i18n="onboarding.notifyQuestion">Do you want to enable notifications?</p>
+            <div class="choice-grid" id="obNotifyChoices">
+              <button type="button" class="choice-btn active" data-value="true" data-i18n="common.yes">Yes</button>
+              <button type="button" class="choice-btn" data-value="false" data-i18n="common.no">No</button>
+            </div>
+          </div>
+
+          <div class="onboarding-step" data-step="3">
+            <p class="field-label" data-i18n="onboarding.themeQuestion">Light or dark mode?</p>
+            <div class="choice-grid" id="obThemeChoices">
+              <button type="button" class="choice-btn active" data-value="light" data-i18n="settings.light">Light</button>
+              <button type="button" class="choice-btn" data-value="dark" data-i18n="settings.dark">Dark</button>
+            </div>
+          </div>
+
+          <div class="onboarding-step" data-step="4">
+            <p class="field-label" data-i18n="onboarding.langQuestion">Language: Italian / English</p>
+            <div class="choice-grid" id="obLangChoices">
+              <button type="button" class="choice-btn active" data-value="it">Italiano</button>
+              <button type="button" class="choice-btn" data-value="en">English</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="onboarding-actions">
+          <button type="button" class="btn ghost" id="onboardingPrev" data-i18n="common.back">Back</button>
+          <button type="button" class="btn primary" id="onboardingNext" data-i18n="common.next">Next</button>
+        </div>
+      </div>
+    </section>
+
+    <header class="app-header glass sticky-header">
+      <div>
+        <p class="header-kicker" id="headerKicker">Expiry</p>
+        <h1 id="viewTitle" data-i18n="nav.dashboard">Dashboard</h1>
+      </div>
+      <button type="button" class="icon-btn" id="syncBtn" aria-label="Sync">
+        <span class="pulse-dot"></span>
+        <span data-i18n="common.sync">Sync</span>
+      </button>
+    </header>
+
+    <main id="mainViews">
+      <section class="view active" data-view="dashboard">
+        <div class="stats-grid" id="dashboardStats">
+          <article class="glass stat-card">
+            <p data-i18n="dashboard.totalProducts">Total products</p>
+            <h3 id="totalProducts">0</h3>
+          </article>
+          <article class="glass stat-card warning">
+            <p data-i18n="dashboard.expiringSoon">Expiring soon</p>
+            <h3 id="expiringSoon">0</h3>
+          </article>
+          <article class="glass stat-card danger">
+            <p data-i18n="dashboard.expired">Expired</p>
+            <h3 id="expiredProducts">0</h3>
+          </article>
+          <article class="glass stat-card success">
+            <p data-i18n="dashboard.wasteRate">Waste rate</p>
+            <h3 id="wasteRate">0%</h3>
+          </article>
+        </div>
+
+        <article class="glass consume-card">
+          <div>
+            <h3 data-i18n="dashboard.consumeToday">Consume today</h3>
+            <p id="consumeTodayText">No urgent products today.</p>
+          </div>
+          <button type="button" class="btn ghost small" data-action="goFridge" data-i18n="actions.viewFridge">Open fridge</button>
+        </article>
+
+        <section class="glass chart-shell">
+          <div class="section-head">
+            <h3 data-i18n="dashboard.quickOverview">Quick overview</h3>
+          </div>
+          <div class="ring-wrap">
+            <div class="donut" id="wasteDonut" role="img" aria-label="Waste donut chart">
+              <span id="donutText">0%</span>
+            </div>
+            <div class="bar-rows" id="categoryBars"></div>
+          </div>
+        </section>
+
+        <section class="glass tips-shell">
+          <div class="section-head">
+            <h3 data-i18n="dashboard.quickTips">Quick suggestions</h3>
+          </div>
+          <ul id="quickTips" class="tips-list"></ul>
+        </section>
+      </section>
+
+      <section class="view" data-view="fridge">
+        <div class="sticky-tools">
+          <input id="fridgeSearch" class="field-input" type="search" placeholder="Search products..." data-i18n-placeholder="fridge.searchPlaceholder">
+          <div class="filters-row">
+            <select id="fridgeCategoryFilter" class="field-input" aria-label="Category filter"></select>
+            <select id="fridgeSort" class="field-input" aria-label="Sort products"></select>
+          </div>
+        </div>
+        <div id="fridgeList" class="cards-stack"></div>
+        <div id="fridgeEmpty" class="empty-state hidden">
+          <p class="empty-title" data-i18n="fridge.emptyTitle">Your fridge is empty.</p>
+          <p class="empty-subtitle" data-i18n="fridge.emptySubtitle">Tap + to add your first product.</p>
+        </div>
+      </section>
+
+      <section class="view" data-view="recipes">
+        <div class="section-head sticky-tools">
+          <select id="recipeFilter" class="field-input" aria-label="Recipe category"></select>
+          <button type="button" class="btn ghost" id="generateRecipesBtn" data-i18n="recipes.generate">Generate</button>
+        </div>
+        <div id="recipesGrid" class="recipes-grid"></div>
+        <div class="source-note glass">
+          <p data-i18n="recipes.from">Recommended from:</p>
+          <strong>GialloZafferano</strong> | <strong>Cookaround</strong>
+        </div>
+      </section>
+
+      <section class="view" data-view="shopping">
+        <div class="shopping-tools sticky-tools">
+          <input id="shoppingInput" class="field-input" type="text" placeholder="Add item..." data-i18n-placeholder="shopping.inputPlaceholder">
+          <div class="filters-row">
+            <select id="shoppingCategory" class="field-input"></select>
+            <button type="button" class="btn primary" id="addShoppingBtn" data-i18n="shopping.add">Add</button>
+          </div>
+          <button type="button" class="btn ghost" id="generateShoppingBtn" data-i18n="shopping.generate">Generate from fridge</button>
+        </div>
+        <ul id="shoppingList" class="shopping-list"></ul>
+        <div id="shoppingEmpty" class="empty-state hidden">
+          <p class="empty-title" data-i18n="shopping.emptyTitle">No items in your list.</p>
+          <p class="empty-subtitle" data-i18n="shopping.emptySubtitle">Add manually or generate automatically.</p>
+        </div>
+      </section>
+
+      <section class="view" data-view="stats">
+        <div class="stats-grid">
+          <article class="glass stat-card">
+            <p data-i18n="stats.consumed">Consumed products</p>
+            <h3 id="statConsumed">0</h3>
+          </article>
+          <article class="glass stat-card danger">
+            <p data-i18n="stats.discarded">Discarded products</p>
+            <h3 id="statDiscarded">0</h3>
+          </article>
+          <article class="glass stat-card success">
+            <p data-i18n="stats.savedMoney">Estimated money saved</p>
+            <h3 id="statMoneySaved">EUR 0</h3>
+          </article>
+          <article class="glass stat-card">
+            <p data-i18n="stats.wasteAvoided">Waste avoided</p>
+            <h3 id="statWasteAvoided">0%</h3>
+          </article>
+        </div>
+
+        <section class="glass chart-shell">
+          <div class="section-head">
+            <h3 data-i18n="stats.weeklyRecap">Weekly recap</h3>
+            <p id="worstCategoryLabel">-</p>
+          </div>
+          <div class="weekly-bars" id="weeklyBars"></div>
+        </section>
+      </section>
+
+      <section class="view" data-view="settings">
+        <article class="glass settings-card">
+          <h3 data-i18n="settings.profile">Profile</h3>
+          <p id="profileSummary">-</p>
+        </article>
+
+        <article class="glass settings-card">
+          <h3 data-i18n="settings.language">Language</h3>
+          <div class="choice-grid setting-grid" id="settingsLang">
+            <button type="button" class="choice-btn" data-value="it">Italiano</button>
+            <button type="button" class="choice-btn" data-value="en">English</button>
+          </div>
+        </article>
+
+        <article class="glass settings-card">
+          <h3 data-i18n="settings.theme">Theme</h3>
+          <div class="toggle-row">
+            <span data-i18n="settings.darkMode">Dark mode</span>
+            <button type="button" class="toggle-btn" id="themeToggle" role="switch" aria-checked="false"></button>
+          </div>
+        </article>
+
+        <article class="glass settings-card">
+          <h3 data-i18n="settings.notifications">Notifications</h3>
+          <div class="toggle-row">
+            <span data-i18n="settings.enableNotifications">Enable smart notifications</span>
+            <button type="button" class="toggle-btn" id="notificationToggle" role="switch" aria-checked="false"></button>
+          </div>
+        </article>
+
+        <article class="glass settings-card">
+          <h3 data-i18n="settings.dataTools">Data tools</h3>
+          <div class="settings-actions">
+            <button type="button" class="btn ghost" id="reopenOnboardingBtn" data-i18n="settings.reopenOnboarding">Reopen onboarding</button>
+            <button type="button" class="btn danger" id="resetBtn" data-i18n="settings.resetData">Reset data</button>
+          </div>
+        </article>
+
+        <article class="premium-card glass">
+          <div class="premium-badge">PRO</div>
+          <h3 data-i18n="premium.title">Premium - EUR 3.99/month</h3>
+          <p class="premium-status" id="premiumStatus" data-i18n="premium.inactive">Premium not active</p>
+          <ul class="premium-list">
+            <li data-i18n="premium.f1">AI receipt scanning</li>
+            <li data-i18n="premium.f2">Product recognition from photo</li>
+            <li data-i18n="premium.f3">Family sync</li>
+            <li data-i18n="premium.f4">Weekly meal planning</li>
+            <li data-i18n="premium.f5">Advanced analytics</li>
+            <li data-i18n="premium.f6">AI smart notifications</li>
+          </ul>
+          <div class="premium-actions">
+            <button type="button" class="btn primary" id="upgradeBtn" data-i18n="premium.cta">Upgrade now</button>
+            <button type="button" class="btn ghost" id="confirmPremiumBtn" data-i18n="premium.confirmPayment">I completed payment</button>
+          </div>
+          <p class="premium-note" data-i18n="premium.note">After payment, click "I completed payment" to activate premium on this device.</p>
+        </article>
+      </section>
+    </main>
+
+    <button class="fab" id="addItemFab" aria-label="Add product">+</button>
+
+    <nav class="bottom-nav glass" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" data-view-target="dashboard">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 11.5 12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>
+        </svg>
+        <small data-i18n="nav.dashboard">Dashboard</small>
+      </button>
+      <button type="button" class="nav-btn" data-view-target="fridge">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M8 3h8a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3zm0 8h8M12 3v18"/>
+        </svg>
+        <small data-i18n="nav.fridge">Fridge</small>
+      </button>
+      <button type="button" class="nav-btn" data-view-target="recipes">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3.5 14a5.5 5.5 0 1 0 11 0 5.5 5.5 0 0 0-11 0zm11 0h5.5a2 2 0 0 1 0 4H17"/>
+        </svg>
+        <small data-i18n="nav.recipes">Recipes</small>
+      </button>
+      <button type="button" class="nav-btn" data-view-target="shopping">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5h2l1.2 9.2A2 2 0 0 0 9.2 16H18a2 2 0 0 0 2-1.6L21 8H7m3 12a1.6 1.6 0 1 0 0 .01M17 20a1.6 1.6 0 1 0 0 .01"/>
+        </svg>
+        <small data-i18n="nav.shopping">Shopping</small>
+      </button>
+      <button type="button" class="nav-btn" data-view-target="stats">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20V5m0 15h16M8 16l3-3 2 2 5-6"/>
+        </svg>
+        <small data-i18n="nav.stats">Stats</small>
+      </button>
+      <button type="button" class="nav-btn" data-view-target="settings">
+        <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 8.8A3.2 3.2 0 1 0 12 15.2 3.2 3.2 0 1 0 12 8.8zm8.4 3.2-1.7-.7a6.7 6.7 0 0 0-.6-1.5l.9-1.6-1.8-1.8-1.6.9a6.7 6.7 0 0 0-1.5-.6L13.4 3h-2.8l-.7 1.7a6.7 6.7 0 0 0-1.5.6l-1.6-.9-1.8 1.8.9 1.6a6.7 6.7 0 0 0-.6 1.5L3.6 12v2.8l1.7.7a6.7 6.7 0 0 0 .6 1.5l-.9 1.6 1.8 1.8 1.6-.9a6.7 6.7 0 0 0 1.5.6l.7 1.7h2.8l.7-1.7a6.7 6.7 0 0 0 1.5-.6l1.6.9 1.8-1.8-.9-1.6a6.7 6.7 0 0 0 .6-1.5l1.7-.7z"/>
+        </svg>
+        <small data-i18n="nav.settings">Settings</small>
+      </button>
+    </nav>
+  </div>
+
+  <div class="modal hidden" id="itemModal" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <div class="modal-overlay" data-close-modal></div>
+    <div class="modal-panel glass">
+      <div class="modal-head">
+        <h3 id="itemModalTitle" data-i18n="fridge.addProduct">Add product</h3>
+        <button type="button" class="icon-btn" data-close-modal aria-label="Close">x</button>
+      </div>
+      <form id="itemForm" class="modal-form">
+        <input type="hidden" id="itemId">
+        <label class="field-label" for="itemName" data-i18n="fridge.productName">Product name</label>
+        <input id="itemName" class="field-input" type="text" required maxlength="50">
+
+        <label class="field-label" for="itemCategory" data-i18n="fridge.category">Category</label>
+        <select id="itemCategory" class="field-input"></select>
+
+        <label class="field-label" for="itemQuantity" data-i18n="fridge.quantity">Quantity</label>
+        <input id="itemQuantity" class="field-input" type="number" min="1" max="999" value="1">
+
+        <label class="field-label" for="itemExpiry" data-i18n="fridge.expiryDate">Expiry date</label>
+        <input id="itemExpiry" class="field-input" type="date" required>
+
+        <button type="submit" class="btn primary full" id="itemSaveBtn" data-i18n="common.save">Save</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
