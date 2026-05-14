@@ -73,7 +73,7 @@
       category: "quick",
       title: { it: "Pasta Cremosa del Frigo", en: "Creamy Fridge Pasta" },
       needs: ["pasta", "cheese", "latte", "tomato", "pomodoro"],
-      image: "assets/recipes/pasta-creamy.jpg",
+      image: "pasta-creamy.jpg",
       time: 18,
       difficulty: "easy"
     },
@@ -82,7 +82,7 @@
       category: "healthy",
       title: { it: "Bowl Verde Energetica", en: "Green Power Bowl" },
       needs: ["verdura", "spinach", "salad", "broccoli", "fruit"],
-      image: "assets/recipes/green-bowl.jpg",
+      image: "green-bowl.jpg",
       time: 14,
       difficulty: "easy"
     },
@@ -91,7 +91,7 @@
       category: "comfort",
       title: { it: "Gratin di Pollo e Verdure", en: "Chicken Veggie Gratin" },
       needs: ["pollo", "chicken", "vegetable", "cheese", "mozzarella"],
-      image: "assets/recipes/chicken-gratin.jpg",
+      image: "chicken-gratin.jpg",
       time: 32,
       difficulty: "medium"
     },
@@ -100,7 +100,7 @@
       category: "budget",
       title: { it: "Frittata Anti-Spreco", en: "Zero-Waste Omelette" },
       needs: ["egg", "uovo", "verdura", "cheese", "formaggio"],
-      image: "assets/recipes/omelette.jpg",
+      image: "omelette.jpg",
       time: 12,
       difficulty: "easy"
     },
@@ -109,7 +109,7 @@
       category: "quick",
       title: { it: "Toast Gourmet al Formaggio", en: "Cheesy Gourmet Toast" },
       needs: ["cheese", "formaggio", "ham", "prosciutto", "tomato"],
-      image: "assets/recipes/toast.jpg",
+      image: "toast.jpg",
       time: 10,
       difficulty: "easy"
     },
@@ -118,7 +118,7 @@
       category: "healthy",
       title: { it: "Insalata Frutta e Yogurt", en: "Fruit Yogurt Salad" },
       needs: ["fruit", "frutta", "yogurt", "latte", "kiwi"],
-      image: "assets/recipes/fruit-salad.jpg",
+      image: "fruit-salad.jpg",
       time: 9,
       difficulty: "easy"
     },
@@ -127,7 +127,7 @@
       category: "comfort",
       title: { it: "Polpette Veloci al Forno", en: "Quick Oven Meatballs" },
       needs: ["meat", "carne", "tomato", "cheese", "onion", "cipolla"],
-      image: "assets/recipes/meatballs.jpg",
+      image: "meatballs.jpg",
       time: 28,
       difficulty: "medium"
     },
@@ -136,7 +136,7 @@
       category: "budget",
       title: { it: "Riso Saltato Smart", en: "Smart Fried Rice" },
       needs: ["rice", "riso", "vegetable", "pollo", "egg", "uovo"],
-      image: "assets/recipes/fried-rice.jpg",
+      image: "fried-rice.jpg",
       time: 20,
       difficulty: "medium"
     },
@@ -145,7 +145,7 @@
       category: "healthy",
       title: { it: "Wrap Proteico Fresco", en: "Fresh Protein Wrap" },
       needs: ["chicken", "pollo", "salad", "yogurt", "tomato"],
-      image: "assets/recipes/wrap.jpg",
+      image: "wrap.jpg",
       time: 16,
       difficulty: "easy"
     },
@@ -154,7 +154,7 @@
       category: "comfort",
       title: { it: "Mini Lasagna Veloce", en: "Speed Mini Lasagna" },
       needs: ["pasta", "cheese", "meat", "tomato", "latte"],
-      image: "assets/recipes/lasagna.jpg",
+      image: "lasagna.jpg",
       time: 34,
       difficulty: "hard"
     }
